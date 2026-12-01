@@ -1,0 +1,26 @@
+// Copyright {{ year }} {{ holder }}
+//
+// Implementation of the {{ package }}/{{ node.name }} node.
+//
+// Created once by grapl; this file is yours. When the NoDL interface
+// gains callbacks, stubs are inserted above the grapl:stubs marker;
+// nothing else in this file is touched.
+
+#include "{{ package }}/{{ node.name }}_impl.hpp"
+
+#include <rclcpp_components/register_node_macro.hpp>
+
+namespace {{ package }}
+{
+
+{{ node.cls }}::{{ node.cls }}(const rclcpp::NodeOptions & options)
+: {{ node.base_class }}(options)
+{
+  // Endpoints{% if node.has_parameters %} and parameters (params_){% endif %} are created by the base class.
+}
+{{ stubs }}
+{{ stubs_marker }} -- new callback stubs are inserted above this line.
+
+}  // namespace {{ package }}
+
+RCLCPP_COMPONENTS_REGISTER_NODE({{ package }}::{{ node.cls }})

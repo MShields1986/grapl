@@ -1,0 +1,131 @@
+graph_version: 1
+name: demo
+description: |
+  Example graph: a lidar driver feeding a composable perception pipeline, and a planner /
+  mission pair talking over an action. Exercises topics, QoS, services, actions, parameters,
+  a lifecycle node, remapping and a component container.
+packages:
+  demo_drivers:
+    description: Sensor drivers
+    nodes:
+      lidar_driver:
+        description: Publishes point clouds from the lidar.
+        interface:
+          nodl_version: 2
+          include:
+          - ref: nodl://rclcpp/node
+          parameters:
+            frame_id:
+              type: string
+              default_value: lidar
+              description: TF frame of the published clouds
+            rate_hz:
+              type: double
+              default_value: 10.0
+              read_only: true
+          publishers:
+          - name: ~/points
+            type: sensor_msgs/msg/PointCloud2
+            qos: {history: KEEP_LAST, depth: 5, reliability: BEST_EFFORT, durability: VOLATILE}
+          service_servers:
+          - name: ~/reset
+            type: std_srvs/srv/Trigger
+  demo_perception:
+    description: Point cloud processing
+    nodes:
+      voxel_filter:
+        description: Downsamples point clouds.
+        interface:
+          nodl_version: 2
+          include:
+          - ref: nodl://rclcpp/node
+          parameters:
+            voxel_size:
+              type: double
+              default_value: 0.05
+              validation:
+                bounds<>: [0.01, 1.0]
+          subscriptions:
+          - name: points_in
+            type: sensor_msgs/msg/PointCloud2
+            qos: {history: KEEP_LAST, depth: 5, reliability: BEST_EFFORT}
+          publishers:
+          - name: points_out
+            type: sensor_msgs/msg/PointCloud2
+            qos: {history: KEEP_LAST, depth: 5, reliability: BEST_EFFORT}
+      obstacle_detector:
+        description: Clusters filtered clouds into obstacles (lifecycle node).
+        interface:
+          nodl_version: 2
+          include:
+          - ref: nodl://rclcpp_lifecycle/lifecycle_node
+          subscriptions:
+          - name: points
+            type: sensor_msgs/msg/PointCloud2
+            qos: {history: KEEP_LAST, depth: 5, reliability: BEST_EFFORT}
+          publishers:
+          - name: obstacles
+            type: geometry_msgs/msg/PoseArray
+            qos: {history: KEEP_LAST, depth: 10, reliability: RELIABLE}
+  demo_planning:
+    description: Planning and mission control
+    nodes:
+      planner:
+        interface:
+          nodl_version: 2
+          include:
+          - ref: nodl://rclcpp/node
+          subscriptions:
+          - name: obstacles
+            type: geometry_msgs/msg/PoseArray
+            qos: {history: KEEP_LAST, depth: 10, reliability: RELIABLE}
+          publishers:
+          - name: ~/status
+            type: std_msgs/msg/String
+            qos: {history: KEEP_LAST, depth: 1, reliability: RELIABLE, durability: TRANSIENT_LOCAL}
+          action_servers:
+          - name: compute_path_to_pose
+            type: nav2_msgs/action/ComputePathToPose
+      mission:
+        interface:
+          nodl_version: 2
+          include:
+          - ref: nodl://rclcpp/node
+          subscriptions:
+          - name: planner/status
+            type: std_msgs/msg/String
+            qos: {history: KEEP_LAST, depth: 1, reliability: RELIABLE, durability: TRANSIENT_LOCAL}
+          service_clients:
+          - name: /drivers/lidar/reset
+            type: std_srvs/srv/Trigger
+          action_clients:
+          - name: compute_path_to_pose
+            type: nav2_msgs/action/ComputePathToPose
+instances:
+  /drivers/lidar:
+    node: demo_drivers/lidar_driver
+  /perception/voxel_filter:
+    node: demo_perception/voxel_filter
+    container: /perception/container
+    remappings:
+      points_in: /drivers/lidar/points
+    parameters:
+      voxel_size: 0.1
+  /perception/obstacle_detector:
+    node: demo_perception/obstacle_detector
+    container: /perception/container
+    remappings:
+      points: points_out
+  /planning/planner:
+    node: demo_planning/planner
+    remappings:
+      obstacles: /perception/obstacles
+  /planning/mission:
+    node: demo_planning/mission
+containers:
+  /perception/container:
+    executable: component_container_mt
+topics:
+  /perception/obstacles:
+    type: geometry_msgs/msg/PoseArray
+    description: Obstacle centroids in the lidar frame

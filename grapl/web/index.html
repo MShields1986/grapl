@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>grapl</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header id="toolbar">
+  <span class="brand">grapl</span>
+  <span id="docname" title="graph file"></span>
+  <div class="group">
+    <button data-act="new" title="New empty graph">New</button>
+    <button data-act="open" title="Open a graph file on the server">Open…</button>
+    <button data-act="save" title="Save (Ctrl+S)">Save</button>
+    <button data-act="saveas">Save as…</button>
+  </div>
+  <div class="group">
+    <button data-act="undo" title="Undo (Ctrl+Z)">↶</button>
+    <button data-act="redo" title="Redo (Ctrl+Shift+Z)">↷</button>
+  </div>
+  <div class="group">
+    <button data-act="observe" title="Observe the running ROS graph">Observe live…</button>
+    <button data-act="baseline" title="What the Diff tab compares against">Baseline…</button>
+  </div>
+  <div class="group">
+    <button data-act="add-package">+ Package</button>
+    <button data-act="add-node">+ Node</button>
+    <button data-act="add-container">+ Container</button>
+    <button data-act="add-topic">+ Topic</button>
+  </div>
+  <div class="group">
+    <label title="Show services and actions"><input type="checkbox" id="opt-services" checked> srv/action</label>
+    <label title="Draw package boundaries"><input type="checkbox" id="opt-packages" checked> packages</label>
+    <label title="Hide topics/services with more endpoints than this (0 = show all)">hide fan-out &gt;<input type="number" id="opt-fanout" min="0" value="0" style="width:52px"></label>
+    <label title="Show only the selection and items within two hops"><input type="checkbox" id="opt-focus"> focus</label>
+    <label title="Draw nodes as blocks of their package, container or namespace (double-click a block to open it)">group by <select id="opt-group"><option value="none">none</option><option value="package">package</option><option value="container">container</option><option value="namespace">namespace</option></select></label>
+    <label title="Draw topics/services between blocks as direct arrows (hover an arrow for its topics)"><input type="checkbox" id="opt-bundle"> bundle topics</label>
+    <label title="Group topics/services by namespace">topic ns <select id="opt-topicns"><option value="0">off</option><option value="1">depth 1</option><option value="2">depth 2</option><option value="3">depth 3</option><option value="custom" hidden>custom</option></select></label>
+    <button data-act="direction" title="Layout direction">↓ TB</button>
+    <button data-act="relayout" title="Discard manual positions">Re-layout</button>
+    <button data-act="fit" title="Fit to view (F)">Fit</button>
+  </div>
+  <span id="status"></span>
+</header>
+<main>
+  <aside id="sidebar">
+    <input id="filter" placeholder="filter…" autocomplete="off">
+    <div id="tree"></div>
+  </aside>
+  <section id="center">
+    <svg id="canvas" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" class="arrowhead"/>
+        </marker>
+        <marker id="arrow-bad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" class="arrowhead bad"/>
+        </marker>
+      </defs>
+      <g id="viewport"></g>
+    </svg>
+    <div id="hint"></div>
+    <section id="bottom">
+      <nav id="tabs">
+        <button data-tab="issues">Issues <span id="issue-count"></span></button>
+        <button data-tab="diff">Diff</button>
+        <button data-tab="conform">Conform</button>
+        <button data-tab="generate">Generate</button>
+        <button data-tab="yaml">YAML</button>
+      </nav>
+      <div id="tabbody"></div>
+    </section>
+  </section>
+  <aside id="inspector"></aside>
+</main>
+<div id="modal" hidden><div class="modal-box"></div></div>
+<datalist id="types"></datalist>
+<script src="/static/app.js"></script>
+</body>
+</html>

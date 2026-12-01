@@ -1,0 +1,39 @@
+// Copyright {{ year }} {{ holder }}
+//
+// Implementation of the {{ package }}/{{ node.name }} node.
+//
+// Created once by grapl; this file is yours. The base class
+// {{ node.base_class }} is generated at build time from
+// nodl/{{ node.name }}.nodl.yaml by nodl_generator_cpp, so endpoints, QoS and
+// parameters always match the NoDL interface. Only the region between the
+// grapl markers is rewritten when that interface changes.
+
+#ifndef {{ guard }}
+#define {{ guard }}
+
+#include <memory>
+
+#include "{{ node.name }}.hpp"
+// <grapl:includes>
+// </grapl:includes>
+
+namespace {{ package }}
+{
+
+class {{ node.cls }} : public {{ node.base_class }}
+{
+public:
+  explicit {{ node.cls }}(const rclcpp::NodeOptions & options = rclcpp::NodeOptions{});
+
+protected:
+{{ overrides }}
+{% if node.lifecycle %}
+
+  // Lifecycle transitions: override on_configure / on_activate /
+  // on_deactivate / on_cleanup / on_shutdown as needed.
+{% endif %}
+};
+
+}  // namespace {{ package }}
+
+#endif  // {{ guard }}

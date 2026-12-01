@@ -1,0 +1,160 @@
+---
+$schema: http://json-schema.org/draft-07/schema#
+$id: graph.schema.yaml
+title: NoDL Graph Definition
+description: |
+  Describes a whole ROS 2 graph on top of NoDL.
+
+  ``packages`` hold node *definitions*: each is a NoDL v2 document (the node's public
+  interface) grouped by the ROS package that provides it.  ``instances`` are the nodes
+  that actually run: a fully-qualified name, the definition it instantiates, and the
+  remappings / parameter overrides / container it is launched with.  Topics, services
+  and actions are not declared separately; they are the resolved endpoint names of the
+  instances.  ``topics`` may optionally pin a topic's type and description.
+type: object
+additionalProperties: false
+required:
+  - graph_version
+  - name
+
+properties:
+  graph_version:
+    const: 1
+
+  name:
+    description: Graph name, used for the generated bringup package and launch file.
+    $ref: '#/definitions/identifier'
+
+  description:
+    type: string
+
+  bringup_package:
+    description: |
+      Package that receives the generated launch file and a copy of this graph.
+      Defaults to ``<name>_bringup``.
+    $ref: '#/definitions/identifier'
+
+  packages:
+    type: object
+    propertyNames:
+      $ref: '#/definitions/identifier'
+    additionalProperties:
+      $ref: '#/definitions/package'
+
+  instances:
+    type: object
+    propertyNames:
+      $ref: '#/definitions/fqn'
+    additionalProperties:
+      $ref: '#/definitions/instance'
+
+  containers:
+    type: object
+    propertyNames:
+      $ref: '#/definitions/fqn'
+    additionalProperties:
+      $ref: '#/definitions/container'
+
+  topics:
+    type: object
+    propertyNames:
+      $ref: '#/definitions/fqn'
+    additionalProperties:
+      $ref: '#/definitions/topic'
+
+  layout:
+    description: Editor-only positions, keyed ``node:<fqn>`` / ``topic:<name>``.
+    type: object
+    additionalProperties:
+      type: object
+      properties:
+        x: {type: number}
+        y: {type: number}
+
+definitions:
+  identifier:
+    type: string
+    pattern: ^[A-Za-z_][A-Za-z0-9_]*$
+
+  fqn:
+    type: string
+    pattern: ^/([A-Za-z_][A-Za-z0-9_]*)(/[A-Za-z_][A-Za-z0-9_]*)*$
+
+  package:
+    type: object
+    additionalProperties: false
+    properties:
+      description:
+        type: string
+      external:
+        description: |
+          The package exists elsewhere (another repo, a binary install, or it was only
+          observed at runtime).  External packages are never generated.
+        type: boolean
+        default: false
+      maintainer:
+        type: string
+      nodes:
+        type: object
+        propertyNames:
+          $ref: '#/definitions/identifier'
+        additionalProperties:
+          $ref: '#/definitions/node_definition'
+
+  node_definition:
+    type: object
+    additionalProperties: false
+    required:
+      - interface
+    properties:
+      description:
+        type: string
+      interface:
+        description: NoDL v2 document (validated against the NoDL schema).
+        type: object
+      executable:
+        description: Executable that runs this node standalone (external packages).
+        type: string
+      plugin:
+        description: rclcpp_components plugin class (external packages).
+        type: string
+
+  instance:
+    type: object
+    additionalProperties: false
+    required:
+      - node
+    properties:
+      node:
+        description: Node definition as ``<package>/<node>``.
+        type: string
+        pattern: ^[A-Za-z_][A-Za-z0-9_]*/[A-Za-z_][A-Za-z0-9_]*$
+      remappings:
+        type: object
+        additionalProperties:
+          type: string
+      parameters:
+        type: object
+      container:
+        description: Fully-qualified name of the component container this node is loaded into.
+        $ref: '#/definitions/fqn'
+
+  container:
+    type: object
+    additionalProperties: false
+    properties:
+      package:
+        type: string
+        default: rclcpp_components
+      executable:
+        type: string
+        default: component_container
+
+  topic:
+    type: object
+    additionalProperties: false
+    properties:
+      type:
+        type: string
+      description:
+        type: string

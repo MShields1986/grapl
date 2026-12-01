@@ -1,0 +1,34 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>grapl</name>
+  <version>0.1.0</version>
+  <description>
+    Whole-graph tooling on top of NoDL: observe, describe, conform and diff entire ROS graphs,
+    generate packages and launch files with nodl_generator_cpp, and edit graphs in a web UI.
+  </description>
+  <maintainer email="matthew.shields.1986@gmail.com">Matthew Shields</maintainer>
+  <license>MIT</license>
+
+  <exec_depend>composition_interfaces</exec_depend>
+  <exec_depend>nodl_conformance</exec_depend>
+  <exec_depend>nodl_generator_cpp</exec_depend>
+  <exec_depend>nodl_observe</exec_depend>
+  <exec_depend>nodl_schema</exec_depend>
+  <exec_depend>python3-jinja2</exec_depend>
+  <exec_depend>python3-jsonschema</exec_depend>
+  <exec_depend>python3-yaml</exec_depend>
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>ros2cli</exec_depend>
+  <exec_depend>ros2nodl</exec_depend>
+  <exec_depend>rosgraph_msgs</exec_depend>
+  <exec_depend>rosidl_runtime_py</exec_depend>
+
+  <test_depend>ament_flake8</test_depend>
+  <test_depend>ament_pep257</test_depend>
+  <test_depend>python3-pytest</test_depend>
+
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>
